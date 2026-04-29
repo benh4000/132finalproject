@@ -11,11 +11,7 @@ class Laptop:
             parser = BeautifulSoup(requests.get(url)._content, 'html.parser')
             self.isValid = True
         except:
-            self.name = "N/A"
-            self.price = "N/A"
-            self.rating = "N/A"
             self.isValid = False
-            print("Request failed or could not be parsed, url may be invalid")
         try:
             self.price = parser.find("div", id="priceInfoContainer").find("span").parent.contents[1]
         except:
@@ -25,11 +21,18 @@ class Laptop:
             Laptop.LAPTOPS[self.name] = self
         except:
             self.name = "Not Found"
+            #prevents laptops without parsed names overwritting eachother, would be better written if accessing latops by key was needed in the program
             Laptop.LAPTOPS[self.name + str(len(Laptop.LAPTOPS))] = self
         try:
             self.rating = parser.find("div", class_="sc-mad84n-1 ciHhIC").contents[0] + "/5 stars"
         except:
             self.rating = "Not Found"
+
+        #Even if the url is valid, it may be for a different website or page and no info can be found
+        #There is no reason to tell the user seperately that all three things weren't found
+        if(self.name == "Not Found" and self.price == "Not Found" and self.rating == "Not Found"):
+            self.isValid = False
+            print("Request failed or could not be parsed, url may be invalid")
 
     def __str__(self):
         return f"{self.name}\nPrice: {self.price}\nRating: {self.rating}"
